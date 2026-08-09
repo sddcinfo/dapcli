@@ -1,0 +1,79 @@
+tosca_definitions_version: cloudify_dsl_1_5
+
+description: >
+  Minimal DAP blueprint. Runs a two-task Ansible playbook on the
+  orchestrator's mgmtworker pod and surfaces the captured fact as a
+  deployment runtime property. The smallest unit that proves the
+  engine works end-to-end.
+
+# The DAP blueprint DSL still uses the upstream `cloudify_dsl_1_5`
+# identifier and `cloudify.interfaces.lifecycle` as its standard
+# interface namespace. Those are DSL token names baked into the
+# orchestrator parser and cannot be renamed.
+
+imports:
+  - cloudify/types/types.yaml
+  - plugin:ansible-plugin
+
+# The ansible-plugin's `dell.nodes.ansible.Executor` derives from
+# `dell.nodes.Root`, but the plugin yaml does NOT declare that base
+# type. Every consuming blueprint must declare it inline.
+node_types:
+  dell.nodes.Root: {}
+
+inputs:
+  greeting:
+    type: string
+    default: hello from dap-cli
+
+node_templates:
+  hello:
+    type: dell.nodes.ansible.Executor
+    properties:
+      playbook_path: playbook.yaml
+      # `store_facts` is a NODE property; the store_facts operation
+      # reads it via `{get_property: [SELF, store_facts]}` at task
+      # time. Without `true` here the orchestrator logs "store_facts
+      # is set to False ... the operation will be skipped" and the
+      # cacheable fact set by the playbook never reaches the
+      # deployment's runtime_properties on the REST surface.
+      store_facts: true
+      sources:
+        all:
+          hosts:
+            localhost:
+              ansible_connection: local
+              ansible_python_interpreter: "{{ ansible_playbook_python }}"
+      galaxy_collections: []
+      run_data:
+        greeting: { get_input: greeting }
+      additional_playbook_files:
+        - playbook.yaml
+    # The plugin's lifecycle bindings live on `dell.interfaces.lifecycle`,
+    # NOT on the standard one. Without these explicit mappings the
+    # standard `install` workflow logs "Node instance started (nothing
+    # to do)" and never runs the playbook.
+    interfaces:
+      cloudify.interfaces.lifecycle:
+        precreate:
+          implementation: ansible.plugins_ansible.tasks.precreate
+        start:
+          implementation: ansible.plugins_ansible.tasks.run
+          inputs: &hello_inputs
+            playbook_path: { get_property: [SELF, playbook_path] }
+            sources: { get_property: [SELF, sources] }
+            run_data: { get_property: [SELF, run_data] }
+            galaxy_collections: { get_property: [SELF, galaxy_collections] }
+        # Capture facts emitted by the playbook into the deployment's
+        # runtime properties. The store_facts task reads `store_facts`
+        # via `{get_property: [SELF, store_facts]}`; the node property
+        # `store_facts: true` above flips it on. The operation input
+        # explicitly passes the property through so the override
+        # survives any future change to the default-resolution chain.
+        poststart:
+          implementation: ansible.plugins_ansible.tasks.store_facts
+          inputs:
+            <<: *hello_inputs
+            store_facts: { get_property: [SELF, store_facts] }
+        delete:
+          implementation: ansible.plugins_ansible.tasks.cleanup

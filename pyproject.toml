@@ -1,0 +1,55 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "dapcli"
+version = "1.0.0"
+description = "Headless CLI for the Dell Automation Platform orchestrator REST API."
+readme = "README.md"
+requires-python = ">=3.14"
+license = { text = "MIT" }
+authors = [{ name = "dapcli contributors" }]
+classifiers = [
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.14",
+]
+dependencies = [
+    "click==8.4.2",
+    "httpx==0.28.1",
+    "PyYAML==6.0.3",
+]
+
+[project.optional-dependencies]
+test = ["pytest==9.0.3", "ruff==0.15.10"]
+dev = ["ruff==0.15.10", "mypy==1.13.0"]
+
+[project.scripts]
+dap = "dap.cli:cli"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/dap"]
+
+[tool.ruff]
+target-version = "py314"
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "RUF100", "ERA"]
+ignore = [
+    "E501",   # line-too-long (the formatter wraps where it matters)
+    "SIM103", # `return cond` micro-rewrites that hurt readability
+    "SIM105", # `contextlib.suppress` over try/except/pass (heavier import)
+    "SIM115", # context-manager for open() (intentional in some helpers)
+    "SIM117", # combine nested `with` (nested form is clearer in tests)
+]
+# RUF100 flags `# noqa` directives that no longer suppress anything. The
+# flake8-bandit `S` rules are enforced separately by `sddc repo audit security`
+# (`ruff --select S`), not lint, so `# noqa: S...` directives are load-bearing
+# there; `external` tells RUF100 to preserve them.
+external = ["S"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra -q"

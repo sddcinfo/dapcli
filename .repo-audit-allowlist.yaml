@@ -1,0 +1,12 @@
+# repo-audit waivers: findings deliberately exempted from the gate, each with a
+# reason. Consumed by `sddc repo audit` (repo_audit/allowlist.py). A finding is
+# waived when its emitted `rule` id and its `path` both match an entry. `rule`
+# matches the full namespaced id exactly or a shell-style glob; `path` is a glob
+# relative to the repo root (fnmatch/Path.match - no {a,b} brace expansion).
+allow:
+  - rule: software-version.old-python-requires
+    path: plugins/powerscale/setup.py
+    reason: "Cloudify SDK / Dell DAP wagon build requires Python 3.11 (>=3.11,<3.12); cannot move to 3.14."
+  - rule: software-version.old-python-requires
+    path: plugins/esxi/setup.py
+    reason: "Same Cloudify SDK / Dell DAP wagon 3.11 constraint."

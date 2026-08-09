@@ -1,0 +1,8 @@
+{
+  "name": "example",
+  "portal_url": "https://dap-portal.example.com",
+  "orchestrator_url": "https://dap-orchestrator.example.com",
+  "realm": "00000000-0000-0000-0000-000000000001",
+  "org_id": "00000000-0000-0000-0000-000000000001",
+  "ca_bundle": null
+}

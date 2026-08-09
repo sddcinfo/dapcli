@@ -1,0 +1,80 @@
+tosca_definitions_version: cloudify_dsl_1_5
+
+description: >
+  Provision a single SMB share on a PowerScale cluster, with full
+  drift-aware reconciliation. Re-deploying with mutated inputs converges
+  the live share (no duplicates, no orphans). Designed for the common
+  "team-shared filer" use case.
+
+imports:
+  - cloudify/types/types.yaml
+  - plugin:powerscale-plugin
+
+inputs:
+  host:
+    type: string
+  cluster_password_secret_key:
+    type: string
+    default: dap_powerscale_password
+  user:
+    type: string
+    default: admin
+  verify_tls:
+    type: boolean
+    default: false
+
+  share_name:
+    type: string
+  share_path:
+    description: Filesystem path under /ifs. Created recursively if absent.
+    type: string
+  share_description:
+    type: string
+    default: dap-managed share
+  read_only:
+    type: boolean
+    default: false
+  browsable:
+    type: boolean
+    default: true
+  zone:
+    type: string
+    default: System
+  permissions:
+    description: |
+      List of `{trustee:{name,type}, permission, permission_type}` entries.
+    type: list
+    default: []
+
+node_templates:
+
+  cluster:
+    type: powerscale.nodes.Cluster
+    properties:
+      host: { get_input: host }
+      user: { get_input: user }
+      password: { get_secret: { get_input: cluster_password_secret_key } }
+      verify_tls: { get_input: verify_tls }
+
+  share:
+    type: powerscale.nodes.SmbShare
+    properties:
+      name: { get_input: share_name }
+      path: { get_input: share_path }
+      description: { get_input: share_description }
+      read_only: { get_input: read_only }
+      browsable: { get_input: browsable }
+      zone: { get_input: zone }
+      permissions: { get_input: permissions }
+    relationships:
+      - type: cloudify.relationships.connected_to
+        target: cluster
+
+outputs:
+  unc_path:
+    description: SMB UNC path for clients to mount.
+    value: { concat: ["\\\\", { get_input: host }, "\\", { get_input: share_name }] }
+  share_name:
+    value: { get_attribute: [share, smb_share_name] }
+  share_zone:
+    value: { get_attribute: [share, smb_zone] }

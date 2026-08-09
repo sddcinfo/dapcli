@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+# dap-cli pre-push hook.
+#
+# Runs the same lanes that gate the GitHub Actions PR check, so a
+# green local push predicts a green PR:
+# * ruff lint + format check
+# * pytest hermetic suite (incl. rules-as-tests hygiene)
+#
+# Enable once per clone:
+# git config core.hooksPath .githooks
+#
+# Bypass in an emergency (CI still gates the PR):
+# git push --no-verify
+
+set -u
+
+repo_root="$(git rev-parse --show-toplevel)"
+cd "$repo_root"
+
+# Tag pushes and branch deletions carry no commits to check; skip them.
+read_args="$(cat)"
+if [ -z "$read_args" ]; then
+  exit 0
+fi
+
+# Prefer the project venv when present so we audit the same Python
+# the test suite uses; CI falls back to setup-python.
+if [ -n "${CI_LOCAL_PY:-}" ]; then
+  PY="$CI_LOCAL_PY"
+elif [ -x ".venv/bin/python" ]; then
+  PY=".venv/bin/python"
+else
+  PY="python3"
+fi
+
+echo "pre-push: running CI parity (ruff + pytest) -- bypass with --no-verify"
+exec "$PY" scripts/ci_local.py

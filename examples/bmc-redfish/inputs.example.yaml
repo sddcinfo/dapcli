@@ -1,0 +1,25 @@
+# Sample inputs for examples/bmc-redfish. Pass via:
+# dap blueprint deploy node1 --blueprint bmc-redfish \
+# --inputs-file examples/bmc-redfish/inputs.example.yaml
+#
+# Action values accepted by the playbook:
+# get_systems, get_managers, get_chassis,
+# power_on, power_off, power_forceoff, power_restart, graceful_restart,
+# set_boot_dev_pxe, set_boot_dev_hdd, set_boot_dev_cd
+#
+# The BMC password is resolved from a DAP Secret at execution time;
+# do NOT add a `bmc_password` key here.
+
+bmc_host: "10.0.0.10"
+bmc_username: "admin"
+bmc_port: 443
+redfish_validate_certs: false
+
+# Name of the DAP Secret holding the BMC password. Create it via
+# the interactive hidden prompt:
+# dap secret put dap_bmc_password
+# or, scripted:
+# pass show bmc/admin | dap secret put dap_bmc_password --value-stdin
+bmc_password_secret_key: "dap_bmc_password"
+
+action: "get_systems"

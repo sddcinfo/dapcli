@@ -1,0 +1,3 @@
+host: onefs.example.com
+snapshot_path: /ifs/dap/team1
+snapshot_name: dap-team1-2026-05-21

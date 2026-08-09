@@ -1,0 +1,78 @@
+tosca_definitions_version: cloudify_dsl_1_5
+
+description: >
+  Provision an NFS export on a PowerScale cluster, with full
+  drift-aware reconciliation. Exports are keyed by numeric id on
+  OneFS; the plugin captures the id into runtime properties.
+
+imports:
+  - cloudify/types/types.yaml
+  - plugin:powerscale-plugin
+
+inputs:
+  host:
+    type: string
+  cluster_password_secret_key:
+    type: string
+    default: dap_powerscale_password
+  user:
+    type: string
+    default: admin
+  verify_tls:
+    type: boolean
+    default: false
+
+  export_path:
+    description: Filesystem path to export. Single-path exports are most common.
+    type: string
+  export_description:
+    type: string
+    default: dap-managed export
+  read_only:
+    type: boolean
+    default: false
+  clients:
+    description: List of allowed client patterns (IPs, subnets, hostnames).
+    type: list
+    default: []
+  root_clients:
+    description: Clients whose root user is NOT squashed (use sparingly).
+    type: list
+    default: []
+  security_flavors:
+    type: list
+    default: [unix]
+  zone:
+    type: string
+    default: System
+
+node_templates:
+
+  cluster:
+    type: powerscale.nodes.Cluster
+    properties:
+      host: { get_input: host }
+      user: { get_input: user }
+      password: { get_secret: { get_input: cluster_password_secret_key } }
+      verify_tls: { get_input: verify_tls }
+
+  export:
+    type: powerscale.nodes.NfsExport
+    properties:
+      paths: [{ get_input: export_path }]
+      description: { get_input: export_description }
+      read_only: { get_input: read_only }
+      clients: { get_input: clients }
+      root_clients: { get_input: root_clients }
+      security_flavors: { get_input: security_flavors }
+      zone: { get_input: zone }
+    relationships:
+      - type: cloudify.relationships.connected_to
+        target: cluster
+
+outputs:
+  nfs_mount:
+    description: Suggested NFS mount source for clients.
+    value: { concat: [{ get_input: host }, ":", { get_input: export_path }] }
+  nfs_export_id:
+    value: { get_attribute: [export, nfs_export_id] }

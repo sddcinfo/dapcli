@@ -1,0 +1,148 @@
+---
+# Vendor-neutral DMTF Redfish operations. Every task is gated on the
+# `action` variable so a single playbook handles read + power +
+# boot-override workflows. Dispatching this way (rather than one
+# playbook per action) keeps the deployment count down: one
+# deployment per BMC, re-run with a fresh `action` via
+# reload_ansible_playbook.
+
+- name: Redfish ops
+  hosts: localhost
+  gather_facts: false
+  vars:
+    baseuri: "{{ bmc_host }}:{{ bmc_port | default(443) }}"
+    username: "{{ bmc_username }}"
+    password: "{{ bmc_password }}"
+    validate_certs: "{{ redfish_validate_certs | default(false) }}"
+
+  tasks:
+
+    # informational reads
+
+    - name: get_systems
+      when: action == "get_systems"
+      community.general.redfish_info:
+        category: Systems
+        command: GetSystemInventory
+        baseuri: "{{ baseuri }}"
+        username: "{{ username }}"
+        password: "{{ password }}"
+        validate_certs: "{{ validate_certs }}"
+      register: redfish_systems
+
+    - name: get_managers
+      when: action == "get_managers"
+      community.general.redfish_info:
+        category: Manager
+        command: GetManagerAttributes
+        baseuri: "{{ baseuri }}"
+        username: "{{ username }}"
+        password: "{{ password }}"
+        validate_certs: "{{ validate_certs }}"
+      register: redfish_managers
+
+    - name: get_chassis
+      when: action == "get_chassis"
+      community.general.redfish_info:
+        category: Chassis
+        command: GetChassisInventory
+        baseuri: "{{ baseuri }}"
+        username: "{{ username }}"
+        password: "{{ password }}"
+        validate_certs: "{{ validate_certs }}"
+      register: redfish_chassis
+
+    # power transitions
+
+    - name: power_on
+      when: action == "power_on"
+      community.general.redfish_command:
+        category: Systems
+        command: PowerOn
+        baseuri: "{{ baseuri }}"
+        username: "{{ username }}"
+        password: "{{ password }}"
+        validate_certs: "{{ validate_certs }}"
+
+    - name: power_off (graceful)
+      when: action == "power_off"
+      community.general.redfish_command:
+        category: Systems
+        command: PowerGracefulShutdown
+        baseuri: "{{ baseuri }}"
+        username: "{{ username }}"
+        password: "{{ password }}"
+        validate_certs: "{{ validate_certs }}"
+
+    - name: power_forceoff
+      when: action == "power_forceoff"
+      community.general.redfish_command:
+        category: Systems
+        command: PowerForceOff
+        baseuri: "{{ baseuri }}"
+        username: "{{ username }}"
+        password: "{{ password }}"
+        validate_certs: "{{ validate_certs }}"
+
+    - name: power_restart
+      when: action == "power_restart"
+      community.general.redfish_command:
+        category: Systems
+        command: PowerForceRestart
+        baseuri: "{{ baseuri }}"
+        username: "{{ username }}"
+        password: "{{ password }}"
+        validate_certs: "{{ validate_certs }}"
+
+    - name: graceful_restart
+      when: action == "graceful_restart"
+      community.general.redfish_command:
+        category: Systems
+        command: PowerGracefulRestart
+        baseuri: "{{ baseuri }}"
+        username: "{{ username }}"
+        password: "{{ password }}"
+        validate_certs: "{{ validate_certs }}"
+
+    # one-shot next-boot device override
+
+    - name: set_boot_dev_pxe
+      when: action == "set_boot_dev_pxe"
+      community.general.redfish_command:
+        category: Systems
+        command: SetOneTimeBoot
+        bootdevice: Pxe
+        baseuri: "{{ baseuri }}"
+        username: "{{ username }}"
+        password: "{{ password }}"
+        validate_certs: "{{ validate_certs }}"
+
+    - name: set_boot_dev_hdd
+      when: action == "set_boot_dev_hdd"
+      community.general.redfish_command:
+        category: Systems
+        command: SetOneTimeBoot
+        bootdevice: Hdd
+        baseuri: "{{ baseuri }}"
+        username: "{{ username }}"
+        password: "{{ password }}"
+        validate_certs: "{{ validate_certs }}"
+
+    - name: set_boot_dev_cd
+      when: action == "set_boot_dev_cd"
+      community.general.redfish_command:
+        category: Systems
+        command: SetOneTimeBoot
+        bootdevice: Cd
+        baseuri: "{{ baseuri }}"
+        username: "{{ username }}"
+        password: "{{ password }}"
+        validate_certs: "{{ validate_certs }}"
+
+    - name: capture facts for the deployment record
+      ansible.builtin.set_fact:
+        dap_redfish_action: "{{ action }}"
+        dap_redfish_systems: "{{ redfish_systems.redfish_facts | default({}) }}"
+        dap_redfish_managers: "{{ redfish_managers.redfish_facts | default({}) }}"
+        dap_redfish_chassis: "{{ redfish_chassis.redfish_facts | default({}) }}"
+        cacheable: true

@@ -1,0 +1,127 @@
+plugins:
+  esxi:
+    executor: central_deployment_agent
+    package_name: esxi-plugin
+    package_version: 0.1.0
+
+node_types:
+
+  esxi.nodes.Host:
+    derived_from: cloudify.nodes.Root
+    properties:
+      host:
+        description: ESXi host FQDN or IP.
+        type: string
+      user:
+        description: Username.
+        type: string
+        default: root
+      password:
+        description: "Password resolved via { get_secret: <key> }."
+        type: string
+      verify_tls:
+        description: Verify the host's TLS certificate.
+        type: boolean
+        default: true
+      ca_bundle:
+        description: Path to a PEM CA bundle. Honored when verify_tls is true.
+        type: string
+        required: false
+      thumbprint:
+        description: SHA-1 host thumbprint for pinned trust.
+        type: string
+        required: false
+    interfaces:
+      cloudify.interfaces.lifecycle:
+        create:
+          implementation: esxi.esxi_plugin.tasks.probe_host
+        configure:
+          implementation: esxi.esxi_plugin.tasks.record_host_facts
+        delete:
+          implementation: esxi.esxi_plugin.tasks.noop_op
+
+  esxi.nodes.VM:
+    derived_from: cloudify.nodes.Root
+    properties:
+      name:
+        description: VM display name. Must be unique on the host.
+        type: string
+      ova_url:
+        description: HTTP(S) URL of an OVA or OVF. Required when no VM with `name` exists.
+        type: string
+        required: false
+      datastore:
+        description: Target datastore name.
+        type: string
+      network:
+        description: Standard vSwitch portgroup name.
+        type: string
+        default: VM Network
+      cpu:
+        type: integer
+        default: 2
+      memory_mb:
+        type: integer
+        default: 4096
+      disk_gb:
+        type: integer
+        default: 16
+      guest_id:
+        description: VMware guest OS identifier (e.g. otherGuest64, ubuntu64Guest).
+        type: string
+        default: otherGuest64
+      power_on:
+        type: boolean
+        default: true
+      wait_for_ip:
+        description: Block on guest IP discovery during create. Requires VMware Tools / open-vm-tools.
+        type: boolean
+        default: false
+      ip_wait_timeout:
+        description: govc -wait duration string (e.g. "5m").
+        type: string
+        default: 5m
+    interfaces:
+      cloudify.interfaces.lifecycle:
+        create:
+          implementation: esxi.esxi_plugin.tasks.create_vm
+        configure:
+          implementation: esxi.esxi_plugin.tasks.configure_vm
+        start:
+          implementation: esxi.esxi_plugin.tasks.start_vm
+        stop:
+          implementation: esxi.esxi_plugin.tasks.stop_vm
+        delete:
+          implementation: esxi.esxi_plugin.tasks.delete_vm
+
+  esxi.nodes.Snapshot:
+    derived_from: cloudify.nodes.Root
+    properties:
+      name:
+        type: string
+      description:
+        type: string
+        default: ""
+      memory:
+        description: Include VM memory state in the snapshot.
+        type: boolean
+        default: false
+      quiesce:
+        description: Quiesce the guest filesystem. Requires VMware Tools.
+        type: boolean
+        default: false
+    interfaces:
+      cloudify.interfaces.lifecycle:
+        create:
+          implementation: esxi.esxi_plugin.tasks.create_snapshot
+        delete:
+          implementation: esxi.esxi_plugin.tasks.delete_snapshot
+
+workflows:
+
+  revert_snapshot:
+    mapping: esxi.esxi_plugin.workflows.revert_snapshot
+    parameters:
+      snapshot_node_instance_id:
+        description: Node instance id of the Snapshot to revert to.
+        type: string

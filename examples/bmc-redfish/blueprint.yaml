@@ -1,0 +1,130 @@
+tosca_definitions_version: cloudify_dsl_1_5
+
+description: >
+  Manage any vendor-neutral DMTF Redfish 1.4+ BMC (Supermicro, HPE
+  iLO, Lenovo XClarity, Dell iDRAC) through the DAP orchestrator.
+  Uses the ansible-plugin to drive community.general.redfish_*
+  modules directly against the BMC's Redfish service root. The BMC
+  password is resolved from a DAP Secret at execution time via
+  { get_secret: ... }; the deployment record holds only the secret
+  key name, never the plaintext value.
+
+# `cloudify_dsl_1_5` and `cloudify.interfaces.lifecycle` are DSL token
+# names baked into the DAP orchestrator parser; the wider product
+# surface is DAP.
+
+imports:
+  - cloudify/types/types.yaml
+  - plugin:ansible-plugin
+
+node_types:
+  # The ansible-plugin's Executor derives from dell.nodes.Root but
+  # the plugin yaml does not declare that base type. Stub it inline.
+  dell.nodes.Root: {}
+
+inputs:
+  bmc_host:
+    type: string
+    description: BMC IPv4 or FQDN reachable from the orchestrator.
+
+  bmc_username:
+    type: string
+    default: admin
+    description: BMC account with Redfish access.
+
+  bmc_password_secret_key:
+    type: string
+    default: dap_bmc_password
+    description: |
+      Name of the DAP Secret holding the BMC account password. The
+      secret value is encrypted server-side by the orchestrator; the
+      deployment record holds only this key name, NOT the value.
+      Passing the password as a direct input would persist plaintext
+      in postgres.
+
+  bmc_port:
+    type: integer
+    default: 443
+    description: HTTPS port for the Redfish service root.
+
+  redfish_validate_certs:
+    type: boolean
+    default: false
+    description: Verify the BMC TLS cert (most lab BMCs use self-signed).
+
+  action:
+    type: string
+    default: get_systems
+    description: |
+      Redfish operation to perform on install. One of:
+      get_systems, get_managers, get_chassis,
+      power_on, power_off, power_forceoff, power_restart,
+      graceful_restart,
+      set_boot_dev_pxe, set_boot_dev_hdd, set_boot_dev_cd.
+
+node_templates:
+  bmc:
+    type: dell.nodes.ansible.Executor
+    properties:
+      playbook_path: playbook.yaml
+      # `store_facts` is a NODE property; the store_facts operation
+      # reads `{get_property: [SELF, store_facts]}` at task time.
+      # Without `true` here the Redfish facts captured by the
+      # playbook never reach the deployment's runtime_properties.
+      store_facts: true
+      sources:
+        all:
+          hosts:
+            localhost:
+              ansible_connection: local
+              ansible_python_interpreter: "{{ ansible_playbook_python }}"
+      galaxy_collections:
+        - community.general
+      sensitive_keys:
+        - ansible_password
+        - bmc_password
+      run_data:
+        bmc_host: { get_input: bmc_host }
+        bmc_port: { get_input: bmc_port }
+        bmc_username: { get_input: bmc_username }
+        # The password value is fetched from the DAP Secret store at
+        # execution time. The deployment record only stores the secret
+        # KEY name, not the plaintext.
+        bmc_password: { get_secret: { get_input: bmc_password_secret_key } }
+        redfish_validate_certs: { get_input: redfish_validate_certs }
+        action: { get_input: action }
+      additional_playbook_files:
+        - playbook.yaml
+    interfaces:
+      cloudify.interfaces.lifecycle:
+        precreate:
+          implementation: ansible.plugins_ansible.tasks.precreate
+        start:
+          implementation: ansible.plugins_ansible.tasks.run
+          inputs: &bmc_inputs
+            ansible_playbook_executable_path: { get_property: [SELF, ansible_playbook_executable_path] }
+            extra_packages: { get_property: [SELF, extra_packages] }
+            galaxy_collections: { get_property: [SELF, galaxy_collections] }
+            roles: { get_property: [SELF, roles] }
+            playbook_source_path: { get_property: [SELF, playbook_source_path] }
+            playbook_path: { get_property: [SELF, playbook_path] }
+            remerge_sources: { get_property: [SELF, remerge_sources] }
+            sources: { get_property: [SELF, sources] }
+            run_data: { get_property: [SELF, run_data] }
+            sensitive_keys: { get_property: [SELF, sensitive_keys] }
+            options_config: { get_property: [SELF, options_config] }
+            ansible_env_vars: { get_property: [SELF, ansible_env_vars] }
+            debug_level: { get_property: [SELF, debug_level] }
+            additional_args: { get_property: [SELF, additional_args] }
+            start_at_task: { get_property: [SELF, start_at_task] }
+        # store_facts reads `{get_property: [SELF, store_facts]}`;
+        # the node property `store_facts: true` above flips it on.
+        # The explicit input pass-through guarantees the override
+        # survives any future change to the default-resolution chain.
+        poststart:
+          implementation: ansible.plugins_ansible.tasks.store_facts
+          inputs:
+            <<: *bmc_inputs
+            store_facts: { get_property: [SELF, store_facts] }
+        delete:
+          implementation: ansible.plugins_ansible.tasks.cleanup

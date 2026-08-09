@@ -1,0 +1,8 @@
+host: esxi.example.com
+vm_name: smoke-01
+ova_url: https://packages.vmware.com/photon/5.0/PH5_GA/ova/photon-hw13-5.0-cb91f3b6e.ova
+datastore: ds-1
+network: VM Network
+wait_for_ip: false
+password_secret_key: dap_esxi_password
+verify_tls: true

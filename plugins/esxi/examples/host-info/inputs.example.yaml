@@ -1,0 +1,4 @@
+# Usage: copy to inputs.yaml and edit before `dap blueprint deploy`.
+host: esxi.example.com
+verify_tls: true
+password_secret_key: dap_esxi_password

@@ -1,0 +1,133 @@
+tosca_definitions_version: cloudify_dsl_1_5
+
+description: >
+  Expose a single path via SMB, NFS, and S3 simultaneously. Useful for
+  application teams that ingest with one protocol and consume with
+  another (e.g. NFS write + S3 read for ML pipelines).
+
+imports:
+  - cloudify/types/types.yaml
+  - plugin:powerscale-plugin
+
+inputs:
+  host:
+    type: string
+  cluster_password_secret_key:
+    type: string
+    default: dap_powerscale_password
+  user:
+    type: string
+    default: admin
+  verify_tls:
+    type: boolean
+    default: false
+
+  base_name:
+    description: Base name used for the share, export, bucket, and path.
+    type: string
+  base_path:
+    description: Filesystem path under /ifs (created recursively).
+    type: string
+
+  tenant_username:
+    type: string
+  tenant_password_secret_key:
+    type: string
+
+  nfs_clients:
+    type: list
+    default: []
+  smb_permissions:
+    type: list
+    default: []
+
+  zone:
+    type: string
+    default: System
+
+node_templates:
+
+  cluster:
+    type: powerscale.nodes.Cluster
+    properties:
+      host: { get_input: host }
+      user: { get_input: user }
+      password: { get_secret: { get_input: cluster_password_secret_key } }
+      verify_tls: { get_input: verify_tls }
+
+  s3_service:
+    type: powerscale.nodes.S3Service
+    relationships:
+      - type: cloudify.relationships.connected_to
+        target: cluster
+
+  tenant:
+    type: powerscale.nodes.S3User
+    properties:
+      username: { get_input: tenant_username }
+      password: { get_secret: { get_input: tenant_password_secret_key } }
+      password_secret_name: { get_input: tenant_password_secret_key }
+      role: SecurityAdmin
+    relationships:
+      - type: cloudify.relationships.connected_to
+        target: cluster
+
+  smb:
+    type: powerscale.nodes.SmbShare
+    properties:
+      name: { get_input: base_name }
+      path: { get_input: base_path }
+      permissions: { get_input: smb_permissions }
+      zone: { get_input: zone }
+    relationships:
+      - type: cloudify.relationships.connected_to
+        target: cluster
+
+  nfs:
+    type: powerscale.nodes.NfsExport
+    properties:
+      paths: [{ get_input: base_path }]
+      clients: { get_input: nfs_clients }
+      zone: { get_input: zone }
+    relationships:
+      - type: cloudify.relationships.connected_to
+        target: cluster
+
+  bucket:
+    type: powerscale.nodes.S3Bucket
+    properties:
+      name: { get_input: base_name }
+      path: { get_input: base_path }
+      owner: { get_input: tenant_username }
+      zone: { get_input: zone }
+    relationships:
+      - type: cloudify.relationships.connected_to
+        target: cluster
+      - type: cloudify.relationships.depends_on
+        target: s3_service
+      - type: cloudify.relationships.depends_on
+        target: tenant
+
+  s3_key:
+    type: powerscale.nodes.S3AccessKey
+    properties:
+      s3_endpoint_host: { get_input: host }
+    relationships:
+      - type: cloudify.relationships.connected_to
+        target: cluster
+      - type: cloudify.relationships.depends_on
+        target: tenant
+      - type: cloudify.relationships.depends_on
+        target: bucket
+
+outputs:
+  smb_unc:
+    value: { concat: ["\\\\", { get_input: host }, "\\", { get_input: base_name }] }
+  nfs_mount:
+    value: { concat: [{ get_input: host }, ":", { get_input: base_path }] }
+  s3_access_id:
+    value: { get_attribute: [s3_key, access_id] }
+  s3_secret_access_key_secret_name:
+    value: { get_attribute: [s3_key, secret_access_key_secret_name] }
+  s3_endpoint:
+    value: { get_attribute: [s3_key, s3_endpoint] }

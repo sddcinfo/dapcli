@@ -1,0 +1,13 @@
+host: onefs.example.com
+base_name: ml-pipeline-staging
+base_path: /ifs/dap/ml/staging
+tenant_username: ml-tenant
+tenant_password_secret_key: dap_powerscale_ml_tenant_password
+
+nfs_clients:
+  - 10.0.0.0/24
+smb_permissions:
+  - trustee: { name: "Everyone", type: "wellknown" }
+    permission: "read"
+    permission_type: "allow"
+zone: System

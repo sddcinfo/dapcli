@@ -1,0 +1,25 @@
+name: Refuse dev-branch push
+# Guard for the `sddcinfo/dapcli` repository: changes land on `main`
+# via PR, not by pushing `dev*` refs. If a `dev*` ref shows up there,
+# this workflow fails the run and leaves a record in Actions.
+#
+# The repository-name check below scopes the guard so it only fires on
+# `sddcinfo/dapcli`; elsewhere the job is skipped.
+on:
+  push:
+    branches:
+      - dev
+      - "dev-*"
+  workflow_dispatch:
+jobs:
+  refuse:
+    runs-on: ubuntu-latest
+    # Scope the guard to this repository; elsewhere the job is skipped.
+    if: github.repository == 'sddcinfo/dapcli'
+    steps:
+      - name: Fail with explanation
+        run: |
+          echo "::error::A push to ${GITHUB_REF} landed on ${GITHUB_REPOSITORY}."
+          echo "::error::dev branches are not accepted here."
+          echo "::error::Open a feature/* branch + PR against main instead."
+          exit 1

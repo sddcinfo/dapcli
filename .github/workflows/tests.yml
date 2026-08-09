@@ -1,0 +1,65 @@
+name: Tests & Lint
+on:
+  push:
+    # `dev` is the active working branch; `main` is the release branch.
+    # Run CI on both so a green push to dev predicts a green main.
+    branches: [main, dev]
+  pull_request:
+    branches: [main, dev]
+  schedule:
+    # Nightly backstop; failures do not block PRs.
+    - cron: "17 9 * * *"
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.14"
+          cache: "pip"
+          cache-dependency-path: pyproject.toml
+      - run: pip install ruff
+      - run: ruff check src/ tests/
+      - run: ruff format --check src/ tests/
+
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.14"
+          cache: "pip"
+          cache-dependency-path: pyproject.toml
+      - run: pip install -e '.[test]'
+      - name: File-size ceiling
+        # House 1000-line ceiling (vendored stdlib checker). Also asserted
+        # inside the pytest suite (tests/test_file_ceiling.py); this explicit
+        # step surfaces a breach early and worst-first. Mirrors the `ceiling`
+        # lane in scripts/ci_local.py.
+        run: python3 tools/check_file_ceiling.py .
+      - name: Pytest
+        # All tests are hermetic; the suite uses `conftest.py` to
+        # block real socket use and unmocked subprocess spawns, so
+        # there is nothing to spin up.
+        run: pytest -q
+
+  hygiene:
+    # The codified rules-as-tests file (tests/test_repo_hygiene.py)
+    # already runs inside `tests`. This job exists as a contract
+    # statement: the project's hard rules live in code, fail CI on
+    # breach, and have no separate human-readable conventions doc.
+    # Keeping it as a tiny dedicated job makes the assertion visible
+    # in the PR check list.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.14"
+          cache: "pip"
+          cache-dependency-path: pyproject.toml
+      - run: pip install -e '.[test]'
+      - run: pytest -q tests/test_repo_hygiene.py tests/test_repo_hygiene_self.py tests/test_file_size_limit.py tests/test_file_ceiling.py

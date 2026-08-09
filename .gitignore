@@ -1,0 +1,41 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+build/
+dist/
+.venv/
+
+# Local config & secrets (never commit plaintext credentials)
+config/local.json
+.env
+.env.*
+!.env.example
+
+# Captured probe artifacts (one-off diagnostics)
+/tmp-capture/
+*.har
+
+# Editor noise
+.vscode/
+.idea/
+*.swp
+.DS_Store
+
+# Playwright browser cache (~200MB, regenerate via `playwright install`)
+.playwright/
+
+# Parent monorepo hook artifacts that get dropped in this dir
+.ai-hooks/
+
+# Generated wiki: commit wiki-site/ (content + scaffold); ignore build output.
+/wiki-site/node_modules/
+/wiki-site/dist/
+/wiki-site/.astro/
+
+# Local fleet-wiki auto-regen hook (installed by sddc repo wiki deploy).
+/.githooks/post-commit

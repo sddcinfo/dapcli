@@ -1,0 +1,4 @@
+host: onefs.example.com
+user: admin
+cluster_password_secret_key: dap_powerscale_password
+verify_tls: false

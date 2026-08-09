@@ -1,0 +1,11 @@
+host: onefs.example.com
+share_name: dap-team-shared
+share_path: /ifs/dap/dap-team-shared
+share_description: DAP-managed team share
+browsable: true
+read_only: false
+zone: System
+permissions:
+  - trustee: { name: "Everyone", type: "wellknown" }
+    permission: "read"
+    permission_type: "allow"

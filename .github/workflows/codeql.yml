@@ -1,0 +1,24 @@
+name: CodeQL Security Scan
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: "0 6 * * 1"  # Weekly Monday 6am UTC
+
+jobs:
+  analyze:
+    # Public-only: CodeQL needs GitHub Advanced Security and an anonymous
+    # checkout; on the private mirror actions/checkout 404s. Run on the
+    # public repo only (skipped on <name>-private).
+    if: github.repository == 'sddcinfo/dapcli'
+    runs-on: ubuntu-latest
+    permissions:
+      security-events: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: github/codeql-action/init@v4
+        with:
+          languages: python
+      - uses: github/codeql-action/analyze@v4

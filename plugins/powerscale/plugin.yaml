@@ -1,0 +1,386 @@
+plugins:
+  powerscale:
+    executor: central_deployment_agent
+    package_name: powerscale-plugin
+    package_version: 0.1.0
+
+node_types:
+
+  # ------------------------------------------------------------------
+  # Cluster: connection target. Every other PowerScale node holds a
+  # `cloudify.relationships.connected_to` relationship to one of these.
+
+  powerscale.nodes.Cluster:
+    derived_from: cloudify.nodes.Root
+    properties:
+      host:
+        description: SmartConnect zone FQDN or any node IP.
+        type: string
+      user:
+        description: PAPI username (SystemAdmin role for full surface).
+        type: string
+        default: admin
+      password:
+        description: "Password resolved via { get_secret: <key> } in the blueprint."
+        type: string
+      verify_tls:
+        description: Verify cluster TLS certificate.
+        type: boolean
+        default: true
+      ca_bundle:
+        description: PEM CA bundle path (honored when verify_tls=true).
+        type: string
+        required: false
+      port:
+        description: PAPI port. OneFS defaults to 8080.
+        type: integer
+        default: 8080
+    interfaces:
+      cloudify.interfaces.lifecycle:
+        create:
+          implementation: powerscale.powerscale_plugin.tasks.probe_cluster
+        configure:
+          implementation: powerscale.powerscale_plugin.tasks.record_cluster_facts
+        delete:
+          implementation: powerscale.powerscale_plugin.tasks.noop_op
+
+  # ------------------------------------------------------------------
+  # MonitorUser: a local user bound to AuditAdmin for read-only Papi
+  # access. Drift-aware on the `enabled` flag.
+
+  powerscale.nodes.MonitorUser:
+    derived_from: cloudify.nodes.Root
+    properties:
+      username:
+        type: string
+      password:
+        description: Initial password from a DAP secret.
+        type: string
+      enabled:
+        type: boolean
+        default: true
+    interfaces:
+      cloudify.interfaces.lifecycle:
+        create:
+          implementation: powerscale.powerscale_plugin.tasks.create_monitor_user
+        delete:
+          implementation: powerscale.powerscale_plugin.tasks.delete_monitor_user
+
+  # ------------------------------------------------------------------
+  # AccessZone: v1 is a read-only adopter. Capture id + path for nodes
+  # that need to scope themselves to this zone.
+
+  powerscale.nodes.AccessZone:
+    derived_from: cloudify.nodes.Root
+    properties:
+      name:
+        type: string
+        default: System
+    interfaces:
+      cloudify.interfaces.lifecycle:
+        create:
+          implementation: powerscale.powerscale_plugin.tasks.adopt_access_zone
+        delete:
+          implementation: powerscale.powerscale_plugin.tasks.noop_op
+
+  # ------------------------------------------------------------------
+  # SmartConnectPool: v1 is a read-only adopter.
+
+  powerscale.nodes.SmartConnectPool:
+    derived_from: cloudify.nodes.Root
+    properties:
+      name:
+        type: string
+        default: pool0
+      groupnet:
+        type: string
+        default: groupnet0
+      subnet:
+        type: string
+        default: subnet0
+    interfaces:
+      cloudify.interfaces.lifecycle:
+        create:
+          implementation: powerscale.powerscale_plugin.tasks.adopt_smartconnect_pool
+        delete:
+          implementation: powerscale.powerscale_plugin.tasks.noop_op
+
+  # ------------------------------------------------------------------
+  # S3Service: precondition validator. Read-only. Fails closed if the
+  # cluster-global S3 service is disabled - the plugin does not own
+  # this toggle.
+
+  powerscale.nodes.S3Service:
+    derived_from: cloudify.nodes.Root
+    interfaces:
+      cloudify.interfaces.lifecycle:
+        create:
+          implementation: powerscale.powerscale_plugin.tasks.validate_s3_service
+        delete:
+          implementation: powerscale.powerscale_plugin.tasks.noop_op
+
+  # ------------------------------------------------------------------
+  # S3User: local user + role binding. Used as the principal for
+  # S3AccessKey. Password resolved from a DAP secret in the blueprint.
+
+  powerscale.nodes.S3User:
+    derived_from: cloudify.nodes.Root
+    properties:
+      username:
+        type: string
+      password:
+        description: Initial password from a DAP secret.
+        type: string
+      password_secret_name:
+        description: |
+          DAP secret KEY that holds the password value. Captured into
+          runtime_properties so the blueprint can re-resolve it.
+        type: string
+        required: false
+      role:
+        description: |
+          OneFS role to grant the user. SecurityAdmin is the common
+          S3-access role; tenants may use a custom role with the S3
+          privilege only.
+        type: string
+        default: SecurityAdmin
+      enabled:
+        type: boolean
+        default: true
+    interfaces:
+      cloudify.interfaces.lifecycle:
+        create:
+          implementation: powerscale.powerscale_plugin.tasks.create_s3_user
+        delete:
+          implementation: powerscale.powerscale_plugin.tasks.delete_s3_user
+
+  # ------------------------------------------------------------------
+  # SmbShare: full drift-aware reconcile.
+
+  powerscale.nodes.SmbShare:
+    derived_from: cloudify.nodes.Root
+    properties:
+      name:
+        type: string
+      path:
+        description: Filesystem path under /ifs. Created recursively if absent.
+        type: string
+      zone:
+        type: string
+        default: System
+      description:
+        type: string
+        required: false
+      browsable:
+        type: boolean
+        default: true
+      read_only:
+        type: boolean
+        default: false
+      access_based_enumeration:
+        type: boolean
+        default: false
+      ntfs_acl_support:
+        type: boolean
+        default: true
+      permissions:
+        description: |
+          List of `{trustee:{name,type}, permission, permission_type}`
+          entries. Compared with set semantics so ordering doesn't
+          trigger drift.
+        type: list
+        default: []
+    interfaces:
+      cloudify.interfaces.lifecycle:
+        create:
+          implementation: powerscale.powerscale_plugin.tasks.create_smb_share
+        configure:
+          implementation: powerscale.powerscale_plugin.tasks.configure_smb_share
+        delete:
+          implementation: powerscale.powerscale_plugin.tasks.delete_smb_share
+
+  # ------------------------------------------------------------------
+  # NfsExport: full drift-aware reconcile. Keyed by numeric id, not name.
+
+  powerscale.nodes.NfsExport:
+    derived_from: cloudify.nodes.Root
+    properties:
+      paths:
+        type: list
+      zone:
+        type: string
+        default: System
+      description:
+        type: string
+        required: false
+      read_only:
+        type: boolean
+        default: false
+      all_dirs:
+        type: boolean
+        default: true
+      clients:
+        type: list
+        default: []
+      root_clients:
+        type: list
+        default: []
+      read_only_clients:
+        type: list
+        default: []
+      read_write_clients:
+        type: list
+        default: []
+      security_flavors:
+        type: list
+        default: [unix]
+    interfaces:
+      cloudify.interfaces.lifecycle:
+        create:
+          implementation: powerscale.powerscale_plugin.tasks.create_nfs_export
+        configure:
+          implementation: powerscale.powerscale_plugin.tasks.configure_nfs_export
+        delete:
+          implementation: powerscale.powerscale_plugin.tasks.delete_nfs_export
+
+  # ------------------------------------------------------------------
+  # S3Bucket: full drift-aware reconcile (ACL set-semantics).
+
+  powerscale.nodes.S3Bucket:
+    derived_from: cloudify.nodes.Root
+    properties:
+      name:
+        type: string
+      path:
+        description: Filesystem path under /ifs. Created recursively if absent.
+        type: string
+      owner:
+        description: Username that owns the bucket.
+        type: string
+      zone:
+        type: string
+        default: System
+      description:
+        type: string
+        required: false
+      object_acl_policy:
+        description: One of `replace` (default) or `deny`.
+        type: string
+        default: replace
+      acl:
+        description: "List of `{grantee:{name,type}, permission}` entries."
+        type: list
+        default: []
+    interfaces:
+      cloudify.interfaces.lifecycle:
+        create:
+          implementation: powerscale.powerscale_plugin.tasks.create_s3_bucket
+        configure:
+          implementation: powerscale.powerscale_plugin.tasks.configure_s3_bucket
+        delete:
+          implementation: powerscale.powerscale_plugin.tasks.delete_s3_bucket
+
+  # ------------------------------------------------------------------
+  # S3AccessKey: secret-bearing. Mints via the admin endpoint, persists
+  # the value to the DAP Secret store, exposes only the secret KEY name
+  # in runtime_properties. NEVER stores secret_key value in runtime
+  # properties.
+
+  powerscale.nodes.S3AccessKey:
+    derived_from: cloudify.nodes.Root
+    properties:
+      s3_endpoint_host:
+        description: |
+          Hostname for the S3 endpoint URL surfaced to consumers. If
+          empty, the Cluster's `host` property is used.
+        type: string
+        required: false
+      s3_endpoint_port:
+        type: integer
+        default: 9021
+      s3_endpoint_https:
+        type: boolean
+        default: true
+    interfaces:
+      cloudify.interfaces.lifecycle:
+        create:
+          implementation: powerscale.powerscale_plugin.tasks.create_s3_access_key
+        delete:
+          implementation: powerscale.powerscale_plugin.tasks.delete_s3_access_key
+
+  # ------------------------------------------------------------------
+  # Snapshot: CRUD only - snapshots are immutable post-create.
+
+  powerscale.nodes.Snapshot:
+    derived_from: cloudify.nodes.Root
+    properties:
+      name:
+        type: string
+      path:
+        description: Filesystem path under /ifs.
+        type: string
+      expires:
+        description: Absolute epoch seconds; omit for non-expiring snapshots.
+        type: integer
+        required: false
+      alias:
+        type: string
+        required: false
+    interfaces:
+      cloudify.interfaces.lifecycle:
+        create:
+          implementation: powerscale.powerscale_plugin.tasks.create_snapshot
+        delete:
+          implementation: powerscale.powerscale_plugin.tasks.delete_snapshot
+
+  # ------------------------------------------------------------------
+  # Quota: full drift-aware reconcile on thresholds + enforced flag.
+
+  powerscale.nodes.Quota:
+    derived_from: cloudify.nodes.Root
+    properties:
+      path:
+        type: string
+      type:
+        description: One of `directory`, `user`, `group`, `default-user`, `default-group`.
+        type: string
+        default: directory
+      include_snapshots:
+        type: boolean
+        default: false
+      enforced:
+        type: boolean
+        default: true
+      container:
+        type: boolean
+        default: true
+      thresholds:
+        description: |
+          Map with one or more of `hard`, `soft`, `advisory` (bytes) and
+          optional `soft_grace` (seconds).
+        type: dict
+        default: {}
+    interfaces:
+      cloudify.interfaces.lifecycle:
+        create:
+          implementation: powerscale.powerscale_plugin.tasks.create_quota
+        configure:
+          implementation: powerscale.powerscale_plugin.tasks.configure_quota
+        delete:
+          implementation: powerscale.powerscale_plugin.tasks.delete_quota
+
+
+workflows:
+
+  rotate_s3_keys:
+    mapping: powerscale.powerscale_plugin.workflows.rotate_s3_keys
+    parameters:
+      s3_access_key_node_instance_id:
+        description: |
+          Restrict rotation to a single S3AccessKey node instance id. If
+          empty, every S3AccessKey instance in the deployment is rotated.
+        type: string
+        default: ""
+
+  audit_cluster:
+    mapping: powerscale.powerscale_plugin.workflows.audit_cluster

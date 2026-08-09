@@ -1,0 +1,133 @@
+tosca_definitions_version: cloudify_dsl_1_5
+
+description: >
+  Provision a complete S3 tenant on a PowerScale cluster: an isolated
+  local user, a bucket owned by that user, and an S3 access key.
+
+  The minted secret_key value NEVER appears in the deployment record.
+  It is persisted to the DAP Secret store under a stable name
+  (`secret_access_key_secret_name` in outputs); consumers retrieve it
+  with `{get_secret: ...}` in their own blueprints. `access_id` is
+  published as a deployment output because it is public by design.
+
+imports:
+  - cloudify/types/types.yaml
+  - plugin:powerscale-plugin
+
+inputs:
+  host:
+    type: string
+  cluster_password_secret_key:
+    type: string
+    default: dap_powerscale_password
+  user:
+    type: string
+    default: admin
+  verify_tls:
+    type: boolean
+    default: false
+
+  tenant_username:
+    description: Local OneFS user to create as the S3 principal.
+    type: string
+  tenant_password_secret_key:
+    description: DAP Secret holding the tenant user's initial password.
+    type: string
+  tenant_role:
+    description: OneFS role to grant the tenant user.
+    type: string
+    default: SecurityAdmin
+
+  bucket_name:
+    type: string
+  bucket_path:
+    description: Filesystem path that backs the bucket. Created recursively.
+    type: string
+  bucket_acl:
+    description: List of `{grantee:{name,type}, permission}` entries.
+    type: list
+    default: []
+  zone:
+    type: string
+    default: System
+
+  s3_endpoint_port:
+    type: integer
+    default: 9021
+
+node_templates:
+
+  cluster:
+    type: powerscale.nodes.Cluster
+    properties:
+      host: { get_input: host }
+      user: { get_input: user }
+      password: { get_secret: { get_input: cluster_password_secret_key } }
+      verify_tls: { get_input: verify_tls }
+
+  s3_service:
+    type: powerscale.nodes.S3Service
+    relationships:
+      - type: cloudify.relationships.connected_to
+        target: cluster
+
+  tenant_user:
+    type: powerscale.nodes.S3User
+    properties:
+      username: { get_input: tenant_username }
+      password: { get_secret: { get_input: tenant_password_secret_key } }
+      password_secret_name: { get_input: tenant_password_secret_key }
+      role: { get_input: tenant_role }
+    relationships:
+      - type: cloudify.relationships.connected_to
+        target: cluster
+
+  bucket:
+    type: powerscale.nodes.S3Bucket
+    properties:
+      name: { get_input: bucket_name }
+      path: { get_input: bucket_path }
+      owner: { get_input: tenant_username }
+      acl: { get_input: bucket_acl }
+      zone: { get_input: zone }
+    relationships:
+      - type: cloudify.relationships.connected_to
+        target: cluster
+      - type: cloudify.relationships.depends_on
+        target: s3_service
+      - type: cloudify.relationships.depends_on
+        target: tenant_user
+
+  access_key:
+    type: powerscale.nodes.S3AccessKey
+    properties:
+      s3_endpoint_host: { get_input: host }
+      s3_endpoint_port: { get_input: s3_endpoint_port }
+      s3_endpoint_https: true
+    relationships:
+      - type: cloudify.relationships.connected_to
+        target: cluster
+      - type: cloudify.relationships.depends_on
+        target: tenant_user
+      - type: cloudify.relationships.depends_on
+        target: bucket
+
+outputs:
+  access_id:
+    description: Public S3 access key id. Safe to share.
+    value: { get_attribute: [access_key, access_id] }
+  secret_access_key_secret_name:
+    description: |
+      DAP Secret KEY holding the matching S3 secret_key. Consumers
+      retrieve the value with `{get_secret: <this>}` in their own
+      blueprint inputs. The plaintext value is NOT published as an
+      output.
+    value: { get_attribute: [access_key, secret_access_key_secret_name] }
+  s3_endpoint:
+    value: { get_attribute: [access_key, s3_endpoint] }
+  bucket_name:
+    value: { get_attribute: [bucket, s3_bucket_name] }
+  bucket_path:
+    value: { get_attribute: [bucket, s3_bucket_path] }
+  principal_username:
+    value: { get_attribute: [access_key, principal_username] }

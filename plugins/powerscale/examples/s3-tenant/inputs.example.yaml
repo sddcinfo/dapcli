@@ -1,0 +1,14 @@
+host: onefs.example.com
+verify_tls: false
+
+tenant_username: tenant1
+tenant_password_secret_key: dap_powerscale_tenant1_password
+tenant_role: SecurityAdmin
+
+bucket_name: dap-smoke-1
+bucket_path: /ifs/dap/buckets/dap-smoke-1
+bucket_acl:
+  - grantee: { name: "tenant1", type: "user" }
+    permission: "FULL_CONTROL"
+zone: System
+s3_endpoint_port: 9021

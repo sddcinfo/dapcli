@@ -1,0 +1,18 @@
+---
+# Two-task hello playbook. The set_fact + cacheable: true pattern is
+# what makes the value visible to the orchestrator's store_facts
+# poststart op; without `cacheable: true` the fact lives only inside
+# the playbook run and never reaches the deployment record.
+
+- name: hello world
+  hosts: localhost
+  gather_facts: false
+  tasks:
+    - name: print the greeting
+      ansible.builtin.debug:
+        msg: "{{ greeting }}"
+
+    - name: write the greeting back as a cacheable fact
+      ansible.builtin.set_fact:
+        dap_hello_greeting: "{{ greeting }}"
+        cacheable: true

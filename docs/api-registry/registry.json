@@ -1,0 +1,1321 @@
+[
+  {
+    "component": "portal",
+    "name": "alerts",
+    "shortnames": [],
+    "kind": "Alert",
+    "verbs": [
+      "get",
+      "explain"
+    ],
+    "explain_endpoint": "/rest/v1/alerts",
+    "wire_path": "/rest/v1/alerts",
+    "wire_query": null,
+    "wire_status": 500,
+    "list_key": "(object)"
+  },
+  {
+    "component": "portal",
+    "name": "assets",
+    "shortnames": [],
+    "kind": "Asset",
+    "verbs": [
+      "get",
+      "describe",
+      "create",
+      "apply",
+      "delete",
+      "patch",
+      "action",
+      "explain"
+    ],
+    "explain_endpoint": "/rest/v1/assets",
+    "wire_path": "/rest/v1/assets",
+    "wire_query": null,
+    "wire_status": 200,
+    "list_key": "results"
+  },
+  {
+    "component": "portal",
+    "name": "audit-log-retention-configs",
+    "shortnames": [
+      "alrc"
+    ],
+    "kind": "AuditLogRetentionConfig",
+    "verbs": [
+      "get",
+      "patch",
+      "explain"
+    ],
+    "explain_endpoint": "/rest/v1/audit-logs/retention-config",
+    "wire_path": "/rest/v1/audit-logs/retention-config",
+    "wire_query": null,
+    "wire_status": 400,
+    "list_key": "(object)"
+  },
+  {
+    "component": "portal",
+    "name": "audit-logs",
+    "shortnames": [
+      "auditlog",
+      "auditlogs"
+    ],
+    "kind": "AuditLog",
+    "verbs": [
+      "get",
+      "explain"
+    ],
+    "explain_endpoint": "/rest/v1/audit-logs",
+    "wire_path": "/rest/v1/audit-logs",
+    "wire_query": null,
+    "wire_status": 500,
+    "list_key": "(object)"
+  },
+  {
+    "component": "portal",
+    "name": "blueprint-revisions",
+    "shortnames": [
+      "bprev"
+    ],
+    "kind": "BlueprintRevision",
+    "verbs": [
+      "explain"
+    ],
+    "explain_endpoint": "/rest/v1/blueprints/{blueprint_id}/revisions",
+    "wire_path": null,
+    "wire_query": null,
+    "wire_status": null,
+    "list_key": null
+  },
+  {
+    "component": "portal",
+    "name": "blueprints",
+    "shortnames": [
+      "bp"
+    ],
+    "kind": "Blueprint",
+    "verbs": [
+      "get",
+      "describe",
+      "delete",
+      "patch",
+      "explain"
+    ],
+    "explain_endpoint": "/rest/v1/blueprints",
+    "wire_path": "/rest/v1/blueprints",
+    "wire_query": null,
+    "wire_status": 502,
+    "list_key": null
+  },
+  {
+    "component": "portal",
+    "name": "certificates",
+    "shortnames": [
+      "cert",
+      "certs"
+    ],
+    "kind": "Certificate",
+    "verbs": [
+      "get",
+      "describe",
+      "create",
+      "delete",
+      "patch",
+      "explain"
+    ],
+    "explain_endpoint": "/rest/v1/certificates",
+    "wire_path": "/rest/v1/certificates",
+    "wire_query": null,
+    "wire_status": 200,
+    "list_key": "results"
+  },
+  {
+    "component": "portal",
+    "name": "documents",
+    "shortnames": [
+      "doc",
+      "docs"
+    ],
+    "kind": "Document",
+    "verbs": [
+      "describe",
+      "patch",
+      "explain"
+    ],
+    "explain_endpoint": "/rest/v1/documents",
+    "wire_path": null,
+    "wire_query": null,
+    "wire_status": null,
+    "list_key": null
+  },
+  {
+    "component": "portal",
+    "name": "offer-blueprint-associations",
+    "shortnames": [
+      "oba"
+    ],
+    "kind": "OfferBlueprintAssociation",
+    "verbs": [
+      "get",
+      "describe",
+      "create",
+      "delete",
+      "explain"
+    ],
+    "explain_endpoint": "/rest/v1/offer-blueprint-associations",
+    "wire_path": "/rest/v1/offer-blueprint-associations",
+    "wire_query": null,
+    "wire_status": 502,
+    "list_key": null
+  },
+  {
+    "component": "portal",
+    "name": "offer-versions",
+    "shortnames": [
+      "ov"
+    ],
+    "kind": "OfferVersion",
+    "verbs": [
+      "explain"
+    ],
+    "explain_endpoint": "/rest/v2/offers/{offer_id}/versions",
+    "wire_path": null,
+    "wire_query": null,
+    "wire_status": null,
+    "list_key": null
+  },
+  {
+    "component": "portal",
+    "name": "offers",
+    "shortnames": [],
+    "kind": "Offer",
+    "verbs": [
+      "get",
+      "describe",
+      "create",
+      "apply",
+      "delete",
+      "patch",
+      "explain"
+    ],
+    "explain_endpoint": "/rest/v2/offers",
+    "wire_path": "/rest/v2/offers",
+    "wire_query": null,
+    "wire_status": 502,
+    "list_key": null
+  },
+  {
+    "component": "portal",
+    "name": "oidc-configs",
+    "shortnames": [
+      "oidc"
+    ],
+    "kind": "OidcConfig",
+    "verbs": [
+      "action",
+      "explain"
+    ],
+    "explain_endpoint": "/rest/v1/oidc",
+    "wire_path": null,
+    "wire_query": null,
+    "wire_status": null,
+    "list_key": null
+  },
+  {
+    "component": "portal",
+    "name": "org-identifiers",
+    "shortnames": [
+      "orgid",
+      "orgids"
+    ],
+    "kind": "OrgIdentifier",
+    "verbs": [
+      "get",
+      "explain"
+    ],
+    "explain_endpoint": "/rest/v1/org-identifiers",
+    "wire_path": "/rest/v1/org-identifiers",
+    "wire_query": null,
+    "wire_status": 200,
+    "list_key": "results"
+  },
+  {
+    "component": "portal",
+    "name": "organizations",
+    "shortnames": [
+      "org",
+      "orgs"
+    ],
+    "kind": "Organization",
+    "verbs": [
+      "describe",
+      "create",
+      "explain"
+    ],
+    "explain_endpoint": "/rest/v3/orgs",
+    "wire_path": null,
+    "wire_query": null,
+    "wire_status": null,
+    "list_key": null
+  },
+  {
+    "component": "portal",
+    "name": "plugin-versions",
+    "shortnames": [
+      "pv"
+    ],
+    "kind": "PluginVersion",
+    "verbs": [
+      "explain"
+    ],
+    "explain_endpoint": "/rest/v1/plugins/{plugin_id}/versions",
+    "wire_path": null,
+    "wire_query": null,
+    "wire_status": null,
+    "list_key": null
+  },
+  {
+    "component": "portal",
+    "name": "plugins",
+    "shortnames": [],
+    "kind": "Plugin",
+    "verbs": [
+      "get",
+      "describe",
+      "create",
+      "explain"
+    ],
+    "explain_endpoint": "/rest/v1/plugins",
+    "wire_path": "/rest/v1/plugins",
+    "wire_query": null,
+    "wire_status": 502,
+    "list_key": null
+  },
+  {
+    "component": "portal",
+    "name": "proxies",
+    "shortnames": [],
+    "kind": "Proxy",
+    "verbs": [
+      "get",
+      "explain"
+    ],
+    "explain_endpoint": "/rest/v1/proxies",
+    "wire_path": "/rest/v1/proxies",
+    "wire_query": null,
+    "wire_status": 200,
+    "list_key": "results"
+  },
+  {
+    "component": "portal",
+    "name": "resource-tag-associations",
+    "shortnames": [
+      "rta",
+      "tag-assoc"
+    ],
+    "kind": "ResourceTagAssociation",
+    "verbs": [
+      "get",
+      "create",
+      "patch",
+      "action",
+      "explain"
+    ],
+    "explain_endpoint": "/rest/v2/resource-tag-associations",
+    "wire_path": "/rest/v2/resource-tag-associations",
+    "wire_query": null,
+    "wire_status": 200,
+    "list_key": "results"
+  },
+  {
+    "component": "portal",
+    "name": "revisions",
+    "shortnames": [
+      "rev"
+    ],
+    "kind": "Revision",
+    "verbs": [
+      "explain"
+    ],
+    "explain_endpoint": "/rest/v2/offers/{offer_id}/variations/{variation}/revisions",
+    "wire_path": null,
+    "wire_query": null,
+    "wire_status": null,
+    "list_key": null
+  },
+  {
+    "component": "portal",
+    "name": "roles",
+    "shortnames": [],
+    "kind": "Role",
+    "verbs": [
+      "get",
+      "describe",
+      "create",
+      "apply",
+      "delete",
+      "patch",
+      "action",
+      "explain"
+    ],
+    "explain_endpoint": "/rest/v1/iam/roles",
+    "wire_path": "/rest/v1/iam/roles",
+    "wire_query": null,
+    "wire_status": 200,
+    "list_key": "results"
+  },
+  {
+    "component": "portal",
+    "name": "smtp-configs",
+    "shortnames": [
+      "smtp"
+    ],
+    "kind": "SmtpConfig",
+    "verbs": [
+      "get",
+      "describe",
+      "create",
+      "delete",
+      "patch",
+      "action",
+      "explain"
+    ],
+    "explain_endpoint": "/rest/v1/smtp-configs",
+    "wire_path": "/rest/v1/smtp-configs",
+    "wire_query": null,
+    "wire_status": 204,
+    "list_key": null
+  },
+  {
+    "component": "portal",
+    "name": "user-agreements",
+    "shortnames": [],
+    "kind": "UserAgreement",
+    "verbs": [
+      "get",
+      "create",
+      "explain"
+    ],
+    "explain_endpoint": "/rest/v1/user-agreements",
+    "wire_path": "/rest/v1/user-agreements/{id}",
+    "wire_query": null,
+    "wire_status": 200,
+    "list_key": "results"
+  },
+  {
+    "component": "portal",
+    "name": "user-consent",
+    "shortnames": [],
+    "kind": "UserConsent",
+    "verbs": [
+      "get",
+      "action",
+      "explain"
+    ],
+    "explain_endpoint": "/rest/v1/user-consent",
+    "wire_path": "/rest/v1/user-consent",
+    "wire_query": null,
+    "wire_status": 500,
+    "list_key": "(object)"
+  },
+  {
+    "component": "portal",
+    "name": "users",
+    "shortnames": [],
+    "kind": "User",
+    "verbs": [
+      "get",
+      "describe",
+      "create",
+      "delete",
+      "patch",
+      "action",
+      "explain"
+    ],
+    "explain_endpoint": "/rest/v1/iam/users",
+    "wire_path": "/rest/v1/iam/users",
+    "wire_query": null,
+    "wire_status": 200,
+    "list_key": "results"
+  },
+  {
+    "component": "portal",
+    "name": "variations",
+    "shortnames": [],
+    "kind": "Variation",
+    "verbs": [
+      "explain"
+    ],
+    "explain_endpoint": "/rest/v2/offers/{offer_id}/variations",
+    "wire_path": null,
+    "wire_query": null,
+    "wire_status": null,
+    "list_key": null
+  },
+  {
+    "component": "portal",
+    "name": "vms-access-tokens",
+    "shortnames": [
+      "vmstoken"
+    ],
+    "kind": "VmsAccessToken",
+    "verbs": [
+      "get",
+      "describe",
+      "create",
+      "delete",
+      "explain"
+    ],
+    "explain_endpoint": "/rest/v1/vms-access-tokens",
+    "wire_path": "/rest/v1/vms-access-tokens",
+    "wire_query": null,
+    "wire_status": 200,
+    "list_key": "results"
+  },
+  {
+    "component": "portal",
+    "name": "web-proxy-configs",
+    "shortnames": [
+      "webproxy"
+    ],
+    "kind": "WebProxyConfig",
+    "verbs": [
+      "get",
+      "describe",
+      "create",
+      "delete",
+      "patch",
+      "action",
+      "explain"
+    ],
+    "explain_endpoint": "/rest/v1/web-proxy-configs",
+    "wire_path": "/rest/v1/web-proxy-configs",
+    "wire_query": null,
+    "wire_status": 200,
+    "list_key": "results"
+  },
+  {
+    "component": "orchestrator-neo",
+    "name": "alerts",
+    "shortnames": [],
+    "kind": "Alert",
+    "verbs": [
+      "explain"
+    ],
+    "explain_endpoint": "/rest/v1/alerts",
+    "wire_path": null,
+    "wire_query": null,
+    "wire_status": null,
+    "list_key": null
+  },
+  {
+    "component": "orchestrator-neo",
+    "name": "audit-logs",
+    "shortnames": [
+      "auditlog",
+      "auditlogs"
+    ],
+    "kind": "AuditLog",
+    "verbs": [
+      "explain"
+    ],
+    "explain_endpoint": "/rest/v1/audit-logs",
+    "wire_path": null,
+    "wire_query": null,
+    "wire_status": null,
+    "list_key": null
+  },
+  {
+    "component": "orchestrator-neo",
+    "name": "blueprints",
+    "shortnames": [
+      "bp"
+    ],
+    "kind": "Blueprint",
+    "verbs": [
+      "get",
+      "describe",
+      "create",
+      "apply",
+      "delete",
+      "patch",
+      "action",
+      "diff",
+      "explain"
+    ],
+    "explain_endpoint": "/rest/v1/blueprints",
+    "wire_path": "/rest/v1/blueprints",
+    "wire_query": null,
+    "wire_status": 200,
+    "list_key": "results"
+  },
+  {
+    "component": "orchestrator-neo",
+    "name": "catalog-blueprints",
+    "shortnames": [
+      "catbp"
+    ],
+    "kind": "CatalogBlueprint",
+    "verbs": [
+      "get",
+      "describe",
+      "explain"
+    ],
+    "explain_endpoint": "/rest/v1/catalog/blueprints",
+    "wire_path": "/rest/v1/catalog/blueprints",
+    "wire_query": null,
+    "wire_status": 200,
+    "list_key": "results"
+  },
+  {
+    "component": "orchestrator-neo",
+    "name": "catalog-plugins",
+    "shortnames": [
+      "catplugin"
+    ],
+    "kind": "CatalogPlugin",
+    "verbs": [
+      "get",
+      "describe",
+      "explain"
+    ],
+    "explain_endpoint": "/rest/v1/catalog/plugins",
+    "wire_path": "/rest/v1/catalog/plugins",
+    "wire_query": null,
+    "wire_status": 200,
+    "list_key": "results"
+  },
+  {
+    "component": "orchestrator-neo",
+    "name": "certificates",
+    "shortnames": [
+      "cert",
+      "certs"
+    ],
+    "kind": "Certificate",
+    "verbs": [
+      "get",
+      "describe",
+      "create",
+      "patch",
+      "explain"
+    ],
+    "explain_endpoint": "/rest/v1/certificates",
+    "wire_path": "/rest/v1/certificates",
+    "wire_query": null,
+    "wire_status": 200,
+    "list_key": "results"
+  },
+  {
+    "component": "orchestrator-neo",
+    "name": "client-ips",
+    "shortnames": [
+      "clientip"
+    ],
+    "kind": "ClientIp",
+    "verbs": [
+      "get",
+      "explain"
+    ],
+    "explain_endpoint": "/rest/v1/system-config/client-ip",
+    "wire_path": "/rest/v1/system-config/client-ip",
+    "wire_query": null,
+    "wire_status": 200,
+    "list_key": "(object)"
+  },
+  {
+    "component": "orchestrator-neo",
+    "name": "clusters",
+    "shortnames": [],
+    "kind": "Cluster",
+    "verbs": [
+      "get",
+      "describe",
+      "action",
+      "wait",
+      "events",
+      "explain"
+    ],
+    "explain_endpoint": "/rest/v1/clusters",
+    "wire_path": "/rest/v1/endpoints",
+    "wire_query": "type=CLUSTER",
+    "wire_status": 200,
+    "list_key": "results"
+  },
+  {
+    "component": "orchestrator-neo",
+    "name": "containers",
+    "shortnames": [
+      "cnt",
+      "ctr"
+    ],
+    "kind": "Container",
+    "verbs": [
+      "get",
+      "describe",
+      "action",
+      "wait",
+      "explain"
+    ],
+    "explain_endpoint": "/rest/v1/containers",
+    "wire_path": "/rest/v1/containers",
+    "wire_query": null,
+    "wire_status": 200,
+    "list_key": "results"
+  },
+  {
+    "component": "orchestrator-neo",
+    "name": "deployment-updates",
+    "shortnames": [
+      "du"
+    ],
+    "kind": "DeploymentUpdate",
+    "verbs": [
+      "get",
+      "describe",
+      "create",
+      "patch",
+      "action",
+      "wait",
+      "explain"
+    ],
+    "explain_endpoint": "/rest/v1/deployment-updates",
+    "wire_path": "/rest/v1/deployment-updates",
+    "wire_query": null,
+    "wire_status": 200,
+    "list_key": "items"
+  },
+  {
+    "component": "orchestrator-neo",
+    "name": "deployments",
+    "shortnames": [
+      "deploy"
+    ],
+    "kind": "Deployment",
+    "verbs": [
+      "get",
+      "describe",
+      "create",
+      "apply",
+      "delete",
+      "patch",
+      "action",
+      "wait",
+      "logs",
+      "events",
+      "diff",
+      "explain"
+    ],
+    "explain_endpoint": "/rest/v1/deployments",
+    "wire_path": "/rest/v1/deployments",
+    "wire_query": null,
+    "wire_status": 200,
+    "list_key": "results"
+  },
+  {
+    "component": "orchestrator-neo",
+    "name": "drifts",
+    "shortnames": [
+      "dr"
+    ],
+    "kind": "Drift",
+    "verbs": [
+      "explain"
+    ],
+    "explain_endpoint": "/rest/v1/drift",
+    "wire_path": null,
+    "wire_query": null,
+    "wire_status": null,
+    "list_key": null
+  },
+  {
+    "component": "orchestrator-neo",
+    "name": "endpoints",
+    "shortnames": [
+      "ep"
+    ],
+    "kind": "Endpoint",
+    "verbs": [
+      "get",
+      "describe",
+      "explain",
+      "action",
+      "wait",
+      "logs",
+      "events"
+    ],
+    "explain_endpoint": "/rest/v1/endpoints",
+    "wire_path": "/rest/v1/endpoints",
+    "wire_query": null,
+    "wire_status": 200,
+    "list_key": "results"
+  },
+  {
+    "component": "orchestrator-neo",
+    "name": "entitlements",
+    "shortnames": [
+      "license",
+      "licenses"
+    ],
+    "kind": "Entitlement",
+    "verbs": [
+      "get",
+      "create",
+      "explain"
+    ],
+    "explain_endpoint": "/rest/v1/entitlements",
+    "wire_path": "/rest/v1/entitlements",
+    "wire_query": null,
+    "wire_status": 200,
+    "list_key": "results"
+  },
+  {
+    "component": "orchestrator-neo",
+    "name": "eo-compatibilities",
+    "shortnames": [
+      "compat",
+      "eocompat"
+    ],
+    "kind": "EoCompatibility",
+    "verbs": [
+      "get",
+      "explain"
+    ],
+    "explain_endpoint": "/rest/v1/system-config/eo-compatibility",
+    "wire_path": "/rest/v1/system-config/eo-compatibility",
+    "wire_query": null,
+    "wire_status": 200,
+    "list_key": "(object)"
+  },
+  {
+    "component": "orchestrator-neo",
+    "name": "escrow-configs",
+    "shortnames": [
+      "escrow"
+    ],
+    "kind": "EscrowConfig",
+    "verbs": [
+      "get",
+      "explain"
+    ],
+    "explain_endpoint": "/rest/v1/escrow-config",
+    "wire_path": "/rest/v1/escrow-config",
+    "wire_query": null,
+    "wire_status": 200,
+    "list_key": "(object)"
+  },
+  {
+    "component": "orchestrator-neo",
+    "name": "ese-config-statuses",
+    "shortnames": [],
+    "kind": "EseConfigStatus",
+    "verbs": [
+      "get",
+      "wait",
+      "explain"
+    ],
+    "explain_endpoint": "/rest/v1/ese-config-status",
+    "wire_path": "/rest/v1/ese-config-status",
+    "wire_query": null,
+    "wire_status": 200,
+    "list_key": "(object)"
+  },
+  {
+    "component": "orchestrator-neo",
+    "name": "ese-configs",
+    "shortnames": [
+      "ese"
+    ],
+    "kind": "EseConfig",
+    "verbs": [
+      "get",
+      "action",
+      "explain"
+    ],
+    "explain_endpoint": "/rest/v1/ese-config",
+    "wire_path": "/rest/v1/ese-config",
+    "wire_query": null,
+    "wire_status": 200,
+    "list_key": "(object)"
+  },
+  {
+    "component": "orchestrator-neo",
+    "name": "eula-configs",
+    "shortnames": [
+      "eula"
+    ],
+    "kind": "EulaConfig",
+    "verbs": [
+      "get",
+      "explain"
+    ],
+    "explain_endpoint": "/rest/v1/eula-config",
+    "wire_path": "/rest/v1/eula-config",
+    "wire_query": null,
+    "wire_status": 200,
+    "list_key": "(object)"
+  },
+  {
+    "component": "orchestrator-neo",
+    "name": "execs",
+    "shortnames": [
+      "execprofile",
+      "exec-profile",
+      "exec-profiles"
+    ],
+    "kind": "ExecProfile",
+    "verbs": [
+      "describe",
+      "create",
+      "action",
+      "explain"
+    ],
+    "explain_endpoint": "/rest/v1/execs",
+    "wire_path": null,
+    "wire_query": null,
+    "wire_status": null,
+    "list_key": null
+  },
+  {
+    "component": "orchestrator-neo",
+    "name": "executions",
+    "shortnames": [],
+    "kind": "Execution",
+    "verbs": [
+      "create",
+      "wait",
+      "logs",
+      "events",
+      "explain"
+    ],
+    "explain_endpoint": "/rest/v1/executions",
+    "wire_path": null,
+    "wire_query": null,
+    "wire_status": null,
+    "list_key": null
+  },
+  {
+    "component": "orchestrator-neo",
+    "name": "fru-vouchers-downloads",
+    "shortnames": [
+      "fru"
+    ],
+    "kind": "FruVouchersDownload",
+    "verbs": [
+      "get",
+      "explain"
+    ],
+    "explain_endpoint": "/rest/v1/fru-vouchers-download",
+    "wire_path": "/rest/v1/fru-vouchers-download",
+    "wire_query": null,
+    "wire_status": 404,
+    "list_key": "(object)"
+  },
+  {
+    "component": "orchestrator-neo",
+    "name": "global-rv-configs",
+    "shortnames": [
+      "globalrv"
+    ],
+    "kind": "GlobalRvConfig",
+    "verbs": [
+      "get",
+      "patch",
+      "explain"
+    ],
+    "explain_endpoint": "/rest/v1/global-rv-config",
+    "wire_path": "/rest/v1/global-rv-config",
+    "wire_query": null,
+    "wire_status": 200,
+    "list_key": "(object)"
+  },
+  {
+    "component": "orchestrator-neo",
+    "name": "init-statuses",
+    "shortnames": [
+      "initstatus"
+    ],
+    "kind": "InitStatus",
+    "verbs": [
+      "get",
+      "explain"
+    ],
+    "explain_endpoint": "/rest/v1/system-config/init-status",
+    "wire_path": "/rest/v1/system-config/init-status",
+    "wire_query": null,
+    "wire_status": 200,
+    "list_key": "(object)"
+  },
+  {
+    "component": "orchestrator-neo",
+    "name": "jobs",
+    "shortnames": [],
+    "kind": "Job",
+    "verbs": [
+      "get",
+      "describe",
+      "wait",
+      "explain"
+    ],
+    "explain_endpoint": "/rest/v1/jobs",
+    "wire_path": "/rest/v1/jobs",
+    "wire_query": null,
+    "wire_status": 200,
+    "list_key": "results"
+  },
+  {
+    "component": "orchestrator-neo",
+    "name": "log-bundles",
+    "shortnames": [
+      "lb",
+      "logbundle"
+    ],
+    "kind": "LogBundle",
+    "verbs": [
+      "get",
+      "delete",
+      "explain"
+    ],
+    "explain_endpoint": "/rest/v1/logs",
+    "wire_path": "/rest/v1/logs",
+    "wire_query": null,
+    "wire_status": 200,
+    "list_key": "results"
+  },
+  {
+    "component": "orchestrator-neo",
+    "name": "nativeedge-os-infos",
+    "shortnames": [
+      "neosinfo",
+      "osinfo"
+    ],
+    "kind": "NativeedgeOsInfo",
+    "verbs": [
+      "get",
+      "explain"
+    ],
+    "explain_endpoint": "/rest/v1/nativeedge-os-info",
+    "wire_path": "/rest/v1/nativeedge-os-info",
+    "wire_query": null,
+    "wire_status": 404,
+    "list_key": null
+  },
+  {
+    "component": "orchestrator-neo",
+    "name": "onboarding-policies",
+    "shortnames": [
+      "onboarding",
+      "obp"
+    ],
+    "kind": "OnboardingPolicy",
+    "verbs": [
+      "get",
+      "describe",
+      "patch",
+      "diff",
+      "explain"
+    ],
+    "explain_endpoint": "/rest/v1/onboarding-policy",
+    "wire_path": "/rest/v1/onboarding-policy",
+    "wire_query": null,
+    "wire_status": 404,
+    "list_key": null
+  },
+  {
+    "component": "orchestrator-neo",
+    "name": "orchestrator-versions",
+    "shortnames": [
+      "orchversion",
+      "orchver"
+    ],
+    "kind": "OrchestratorVersion",
+    "verbs": [
+      "get",
+      "explain"
+    ],
+    "explain_endpoint": "/rest/v1/system-config/eo-build-version",
+    "wire_path": "/rest/v1/system-config/eo-build-version",
+    "wire_query": null,
+    "wire_status": 200,
+    "list_key": "(object)"
+  },
+  {
+    "component": "orchestrator-neo",
+    "name": "plugins",
+    "shortnames": [],
+    "kind": "Plugin",
+    "verbs": [
+      "get",
+      "describe",
+      "create",
+      "delete",
+      "action",
+      "explain"
+    ],
+    "explain_endpoint": "/rest/v1/plugins",
+    "wire_path": "/rest/v1/plugins",
+    "wire_query": null,
+    "wire_status": 200,
+    "list_key": "results"
+  },
+  {
+    "component": "orchestrator-neo",
+    "name": "proxies",
+    "shortnames": [],
+    "kind": "Proxy",
+    "verbs": [
+      "get",
+      "describe",
+      "delete",
+      "patch",
+      "diff",
+      "explain"
+    ],
+    "explain_endpoint": "/rest/v1/proxies",
+    "wire_path": "/rest/v1/proxies",
+    "wire_query": null,
+    "wire_status": 200,
+    "list_key": "results"
+  },
+  {
+    "component": "orchestrator-neo",
+    "name": "remote-management-policies",
+    "shortnames": [
+      "rmp"
+    ],
+    "kind": "RemoteManagementPolicy",
+    "verbs": [
+      "get",
+      "create",
+      "patch",
+      "explain"
+    ],
+    "explain_endpoint": "/rest/v1/remote-management-policy",
+    "wire_path": "/rest/v1/remote-management-policy",
+    "wire_query": null,
+    "wire_status": 200,
+    "list_key": "(object)"
+  },
+  {
+    "component": "orchestrator-neo",
+    "name": "rules",
+    "shortnames": [],
+    "kind": "Rule",
+    "verbs": [
+      "get",
+      "describe",
+      "create",
+      "apply",
+      "delete",
+      "patch",
+      "action",
+      "diff",
+      "explain"
+    ],
+    "explain_endpoint": "/rest/v1/rules",
+    "wire_path": "/rest/v1/rules",
+    "wire_query": null,
+    "wire_status": 200,
+    "list_key": "results"
+  },
+  {
+    "component": "orchestrator-neo",
+    "name": "searches",
+    "shortnames": [
+      "gs"
+    ],
+    "kind": "Search",
+    "verbs": [
+      "get",
+      "explain"
+    ],
+    "explain_endpoint": "/rest/v1/search",
+    "wire_path": null,
+    "wire_query": null,
+    "wire_status": null,
+    "list_key": null
+  },
+  {
+    "component": "orchestrator-neo",
+    "name": "secrets",
+    "shortnames": [],
+    "kind": "Secret",
+    "verbs": [
+      "get",
+      "describe",
+      "create",
+      "apply",
+      "delete",
+      "patch",
+      "diff",
+      "explain"
+    ],
+    "explain_endpoint": "/rest/v1/secrets",
+    "wire_path": "/rest/v1/secrets",
+    "wire_query": null,
+    "wire_status": 200,
+    "list_key": "results"
+  },
+  {
+    "component": "orchestrator-neo",
+    "name": "service-orchestrations",
+    "shortnames": [
+      "so"
+    ],
+    "kind": "ServiceOrchestration",
+    "verbs": [
+      "explain"
+    ],
+    "explain_endpoint": "/rest/v1/service-orchestration",
+    "wire_path": null,
+    "wire_query": null,
+    "wire_status": null,
+    "list_key": null
+  },
+  {
+    "component": "orchestrator-neo",
+    "name": "smtp-configs",
+    "shortnames": [
+      "smtp"
+    ],
+    "kind": "SmtpConfig",
+    "verbs": [
+      "get",
+      "create",
+      "delete",
+      "patch",
+      "action",
+      "explain"
+    ],
+    "explain_endpoint": "/rest/v1/smtp-config",
+    "wire_path": "/rest/v1/smtp-config",
+    "wire_query": null,
+    "wire_status": 204,
+    "list_key": null
+  },
+  {
+    "component": "orchestrator-neo",
+    "name": "system-events",
+    "shortnames": [
+      "sev",
+      "sevents"
+    ],
+    "kind": "SystemEvent",
+    "verbs": [
+      "get",
+      "explain"
+    ],
+    "explain_endpoint": "/rest/v1/events",
+    "wire_path": "/rest/v1/events",
+    "wire_query": null,
+    "wire_status": 200,
+    "list_key": "results"
+  },
+  {
+    "component": "orchestrator-neo",
+    "name": "tags",
+    "shortnames": [],
+    "kind": "Tag",
+    "verbs": [
+      "get",
+      "create",
+      "explain"
+    ],
+    "explain_endpoint": "/rest/v1/tags",
+    "wire_path": "/rest/v1/tags",
+    "wire_query": null,
+    "wire_status": 200,
+    "list_key": "results"
+  },
+  {
+    "component": "orchestrator-neo",
+    "name": "update-bundles",
+    "shortnames": [
+      "ub"
+    ],
+    "kind": "UpdateBundle",
+    "verbs": [
+      "get",
+      "describe",
+      "create",
+      "explain"
+    ],
+    "explain_endpoint": "/rest/v1/update-bundles",
+    "wire_path": "/rest/v1/update-bundles",
+    "wire_query": null,
+    "wire_status": 200,
+    "list_key": "results"
+  },
+  {
+    "component": "orchestrator-neo",
+    "name": "virtual-machines-assignments",
+    "shortnames": [
+      "vm-assignment",
+      "vm-assignments",
+      "vma"
+    ],
+    "kind": "VirtualMachineAssignment",
+    "verbs": [
+      "explain"
+    ],
+    "explain_endpoint": "/rest/v1/vms",
+    "wire_path": null,
+    "wire_query": null,
+    "wire_status": null,
+    "list_key": null
+  },
+  {
+    "component": "orchestrator-neo",
+    "name": "virtual-machines-snapshots",
+    "shortnames": [
+      "vm-snapshot",
+      "vm-snapshots",
+      "vms-snap"
+    ],
+    "kind": "VirtualMachineSnapshot",
+    "verbs": [
+      "explain"
+    ],
+    "explain_endpoint": "/rest/v1/vms",
+    "wire_path": null,
+    "wire_query": null,
+    "wire_status": null,
+    "list_key": null
+  },
+  {
+    "component": "orchestrator-neo",
+    "name": "vms",
+    "shortnames": [
+      "virtualmachine",
+      "virtualmachines"
+    ],
+    "kind": "VirtualMachine",
+    "verbs": [
+      "get",
+      "describe",
+      "action",
+      "wait",
+      "explain"
+    ],
+    "explain_endpoint": "/rest/v1/vms",
+    "wire_path": "/rest/v1/vms",
+    "wire_query": null,
+    "wire_status": 200,
+    "list_key": "results"
+  },
+  {
+    "component": "orchestrator-neo",
+    "name": "vouchers",
+    "shortnames": [],
+    "kind": "Voucher",
+    "verbs": [
+      "create",
+      "explain"
+    ],
+    "explain_endpoint": "/rest/v2/vouchers",
+    "wire_path": null,
+    "wire_query": null,
+    "wire_status": null,
+    "list_key": null
+  }
+]

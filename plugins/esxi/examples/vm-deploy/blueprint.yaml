@@ -1,0 +1,65 @@
+tosca_definitions_version: cloudify_dsl_1_5
+
+imports:
+  - cloudify/types/types.yaml
+  - plugin:esxi-plugin
+
+inputs:
+  host:
+    type: string
+
+  password_secret_key:
+    type: string
+    default: dap_esxi_password
+
+  verify_tls:
+    type: boolean
+    default: true
+
+  vm_name:
+    type: string
+
+  ova_url:
+    type: string
+
+  datastore:
+    type: string
+
+  network:
+    type: string
+    default: VM Network
+
+  wait_for_ip:
+    type: boolean
+    default: false
+
+node_templates:
+
+  esxi_host:
+    type: esxi.nodes.Host
+    properties:
+      host: { get_input: host }
+      user: root
+      password: { get_secret: { get_input: password_secret_key } }
+      verify_tls: { get_input: verify_tls }
+
+  vm:
+    type: esxi.nodes.VM
+    properties:
+      name:        { get_input: vm_name }
+      ova_url:     { get_input: ova_url }
+      datastore:   { get_input: datastore }
+      network:     { get_input: network }
+      cpu:         2
+      memory_mb:   2048
+      power_on:    true
+      wait_for_ip: { get_input: wait_for_ip }
+    relationships:
+      - type: cloudify.relationships.connected_to
+        target: esxi_host
+
+outputs:
+  vm_moid:
+    value: { get_attribute: [vm, vm_moid] }
+  vm_ip:
+    value: { get_attribute: [vm, ip] }

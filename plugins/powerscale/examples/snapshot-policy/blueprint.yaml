@@ -1,0 +1,61 @@
+tosca_definitions_version: cloudify_dsl_1_5
+
+description: >
+  Create an idempotent named snapshot of a PowerScale directory.
+  Re-deploying with the same snapshot name adopts the existing
+  snapshot; uninstall deletes it. Pair with a quota in production to
+  bound storage cost.
+
+imports:
+  - cloudify/types/types.yaml
+  - plugin:powerscale-plugin
+
+inputs:
+  host:
+    type: string
+  cluster_password_secret_key:
+    type: string
+    default: dap_powerscale_password
+  user:
+    type: string
+    default: admin
+  verify_tls:
+    type: boolean
+    default: false
+
+  snapshot_path:
+    type: string
+  snapshot_name:
+    type: string
+  snapshot_expires:
+    description: Absolute epoch seconds. Omit (0) for non-expiring snapshots.
+    type: integer
+    default: 0
+  snapshot_alias:
+    type: string
+    default: ""
+
+node_templates:
+
+  cluster:
+    type: powerscale.nodes.Cluster
+    properties:
+      host: { get_input: host }
+      user: { get_input: user }
+      password: { get_secret: { get_input: cluster_password_secret_key } }
+      verify_tls: { get_input: verify_tls }
+
+  snap:
+    type: powerscale.nodes.Snapshot
+    properties:
+      name: { get_input: snapshot_name }
+      path: { get_input: snapshot_path }
+    relationships:
+      - type: cloudify.relationships.connected_to
+        target: cluster
+
+outputs:
+  snapshot_id:
+    value: { get_attribute: [snap, snapshot_id] }
+  snapshot_path:
+    value: { get_attribute: [snap, snapshot_path] }

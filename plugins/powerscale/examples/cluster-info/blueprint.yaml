@@ -1,0 +1,53 @@
+tosca_definitions_version: cloudify_dsl_1_5
+
+description: >
+  Probe a Dell PowerScale (OneFS) cluster and publish identity, version,
+  node count, and basic facts as deployment outputs. The cluster
+  password is resolved from a DAP Secret at execution time via
+  { get_secret: ... } so the deployment record never carries the
+  plaintext value.
+
+imports:
+  - cloudify/types/types.yaml
+  - plugin:powerscale-plugin
+
+inputs:
+  host:
+    description: SmartConnect zone FQDN or any node IP for the cluster.
+    type: string
+
+  cluster_password_secret_key:
+    description: DAP Secret holding the SystemAdmin password.
+    type: string
+    default: dap_powerscale_password
+
+  user:
+    type: string
+    default: admin
+
+  verify_tls:
+    description: Verify the cluster TLS certificate. Set false only in labs.
+    type: boolean
+    default: false
+
+node_templates:
+
+  cluster:
+    type: powerscale.nodes.Cluster
+    properties:
+      host: { get_input: host }
+      user: { get_input: user }
+      password: { get_secret: { get_input: cluster_password_secret_key } }
+      verify_tls: { get_input: verify_tls }
+
+outputs:
+  cluster_name:
+    value: { get_attribute: [cluster, cluster_name] }
+  onefs_version:
+    value: { get_attribute: [cluster, onefs_version] }
+  node_count:
+    value: { get_attribute: [cluster, node_count] }
+  external_ips:
+    value: { get_attribute: [cluster, external_ips] }
+  smartconnect_zone:
+    value: { get_attribute: [cluster, smartconnect_zone] }

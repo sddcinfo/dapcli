@@ -1,0 +1,10 @@
+host: onefs.example.com
+export_path: /ifs/dap/nfs-team1
+export_description: DAP-managed NFS export for team1
+read_only: false
+clients:
+  - 10.0.0.0/24
+  - 192.168.3.0/24
+security_flavors:
+  - unix
+zone: System
